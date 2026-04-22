@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>单词拼写练习 App / Word Spelling Practice App</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, "微软雅黑", sans-serif;
+        }
+        body {
+            background: #121212; /* 黑色背景 / Black background */
+            color: #ffffff; /* 全局文字白色 / Global text white */
+            padding: 20px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #bb86fc; /* 紫色标题 / Purple title */
+        }
+        /* 语言切换区域 */
+        .lang-switch {
+            text-align: right;
+            margin-bottom: 15px;
+        }
+        .lang-btn {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 4px;
+            background: #2c2c2c;
+            color: #fff;
+            cursor: pointer;
+            margin-left: 8px;
+        }
+        .lang-btn.active {
+            background: #bb86fc;
+            color: #121212;
+        }
+        /* 添加单词区域 */
+        .add-word {
+            background: #1e1e1e; /* 深色卡片背景 / Dark card background */
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.5);
+            margin-bottom: 30px;
+            border: 1px solid #333;
+        }
+        .add-word h3 {
+            margin-bottom: 15px;
+            color: #bb86fc;
+        }
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        .input-group input {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #444;
+            border-radius: 6px;
+            font-size: 16px;
+            background: #2c2c2c; /* 输入框深色背景 / Input dark background */
+            color: #ffffff; /* 输入框文字白色 / Input text white */
+        }
+        .input-group input::placeholder {
+            color: #999; /* 占位符浅灰色 / Placeholder light gray */
+        }
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+        .btn-primary {
+            background: #6200ee; /* 紫色主按钮 / Purple main button */
+            color: white;
+        }
+        .btn-primary:hover {
+            background: #3700b3;
+        }
+        .btn-success {
+            background: #03dac6; /* 青色成功按钮 / Cyan success button */
+            color: #121212;
+            font-weight: bold;
+        }
+        .btn-success:hover {
+            background: #018786;
+        }
+        .btn-warning {
+            background: #ff9800; /* 橙色警告按钮 / Orange warning button */
+            color: #121212;
+            font-weight: bold;
+        }
+        .btn-warning:hover {
+            background: #e65100;
+        }
+        /* 模式切换区域 */
+        .mode-switch {
+            background: #1e1e1e;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.5);
+            margin-bottom: 20px;
+            border: 1px solid #333;
+            text-align: center;
+        }
+        .mode-switch h4 {
+            color: #bb86fc;
+            margin-bottom: 10px;
+        }
+        .mode-btn {
+            padding: 8px 16px;
+            margin: 0 5px;
+            border: 2px solid transparent;
+        }
+        .mode-btn.active {
+            border-color: #bb86fc;
+            background: #331a66;
+        }
+        /* 拼写练习区域 */
+        .spelling-area {
+            background: #1e1e1e;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.5);
+            margin-bottom: 30px;
+            text-align: center;
+            border: 1px solid #333;
+        }
+        .spelling-area h3 {
+            margin-bottom: 20px;
+            color: #bb86fc;
+        }
+        .meaning-tip {
+            font-size: 20px;
+            margin: 20px 0;
+            padding: 15px;
+            background: #2c2c2c;
+            border-radius: 8px;
+            color: #ffffff;
+            border: 1px solid #444;
+        }
+        .spelling-input {
+            width: 100%;
+            max-width: 400px;
+            padding: 15px;
+            border: 2px solid #444;
+            border-radius: 8px;
+            font-size: 18px;
+            margin: 20px 0;
+            text-align: center;
+            background: #2c2c2c;
+            color: #ffffff;
+        }
+        .spelling-input::placeholder {
+            color: #999;
+        }
+        .result {
+            font-size: 18px;
+            font-weight: bold;
+            margin: 15px 0;
+            height: 24px;
+        }
+        .correct {
+            color: #03dac6; /* 正确-青色 / Correct - Cyan */
+        }
+        .wrong {
+            color: #cf6679; /* 错误-浅红 / Wrong - Light red */
+        }
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+        /* 统计和列表区域 */
+        .stats {
+            background: #1e1e1e;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.5);
+            margin-bottom: 20px;
+            text-align: center;
+            border: 1px solid #333;
+        }
+        .stats h3 {
+            color: #bb86fc;
+            margin-bottom: 10px;
+        }
+        .word-list {
+            background: #1e1e1e;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.5);
+            max-height: 300px;
+            overflow-y: auto;
+            border: 1px solid #333;
+        }
+        .word-list h3 {
+            color: #bb86fc;
+            margin-bottom: 15px;
+        }
+        .word-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            border-bottom: 1px solid #333;
+            color: #ffffff;
+        }
+        .word-item:last-child {
+            border-bottom: none;
+        }
+        .word-item .word {
+            font-weight: bold;
+            cursor: pointer;
+            color: #bb86fc;
+        }
+        .word-item .word:hover {
+            text-decoration: underline;
+        }
+        .mastered {
+            color: #666;
+            text-decoration: line-through;
+        }
+        .btn-delete {
+            background: #cf6679;
+            color: white;
+            padding: 6px 12px;
+            font-size: 14px;
+        }
+        .btn-delete:hover {
+            background: #b00020;
+        }
+        /* 滚动条美化（黑色主题适配） */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #2c2c2c;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #444;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+    </style>
+</head>
+<body>
+    <!-- 语言切换按钮 -->
+    <div class="lang-switch">
+        <button class="lang-btn active" onclick="switchLanguage('zh')">中文</button>
+        <button class="lang-btn" onclick="switchLanguage('en')">English</button>
+    </div>
+
+    <div class="header">
+        <h1 id="title">📝 单词拼写练习 App</h1>
+    </div>
+
+    <!-- 添加单词区域 -->
+    <div class="add-word">
+        <h3 id="addWordTitle">添加新单词</h3>
+        <div class="input-group">
+            <input type="text" id="englishInput" placeholder="输入英文单词（如：apple）">
+            <input type="text" id="chineseInput" placeholder="输入中文释义（如：苹果）">
+        </div>
+        <button class="btn btn-primary" onclick="addNewWord()" id="addWordBtn">添加单词</button>
+    </div>
+
+    <!-- 模式切换区域 -->
+    <div class="mode-switch">
+        <h4 id="practiceModeTitle">练习模式切换</h4>
+        <button class="btn mode-btn active" onclick="switchMode('cn-to-en')" id="cnToEnBtn">看中文拼英文</button>
+        <button class="btn mode-btn" onclick="switchMode('en-to-cn')" id="enToCnBtn">看英文拼中文</button>
+    </div>
+
+    <!-- 拼写练习区域 -->
+    <div class="spelling-area">
+        <h3 id="spellingAreaTitle">✨ 拼写练习模式</h3>
+        <div class="meaning-tip" id="currentTip">
+            选择练习模式后，点击「开始新练习」开始
+        </div>
+        <input 
+            type="text" 
+            class="spelling-input" 
+            id="spellingInput" 
+            placeholder="输入拼写内容..."
+        >
+        <div class="result" id="checkResult"></div>
+        <div class="btn-group">
+            <button class="btn btn-primary" onclick="startNewPractice()" id="startPracticeBtn">开始新练习</button>
+            <button class="btn btn-success" onclick="checkSpelling()" id="checkBtn">校验拼写</button>
+            <button class="btn btn-warning" onclick="showAnswer()" id="showAnswerBtn">显示答案</button>
+            <button class="btn btn-success" onclick="markMastered()" id="markMasteredBtn">标记已掌握</button>
+        </div>
+    </div>
+
+    <!-- 统计区域 -->
+    <div class="stats">
+        <h3 id="statsTitle">学习统计</h3>
+        <p id="statsText">总单词数：<span id="totalWords">0</span> | 已掌握：<span id="masteredWords">0</span> | 待练习：<span id="unmasteredWords">0</span></p>
+    </div>
+
+    <!-- 单词列表 -->
+    <div class="word-list">
+        <h3 id="wordListTitle">我的单词本（点击单词可发音）</h3>
+        <div id="wordListContainer"></div>
+    </div>
+
+    <script>
+        // 语言文本映射表
+        const langTexts = {
+            zh: {
+                title: "📝 单词拼写练习 App",
+                addWordTitle: "添加新单词",
+                englishInputPlaceholder: "输入英文单词（如：apple）",
+                chineseInputPlaceholder: "输入中文释义（如：苹果）",
+                addWordBtn: "添加单词",
+                practiceModeTitle: "练习模式切换",
+                cnToEnBtn: "看中文拼英文",
+                enToCnBtn: "看英文拼中文",
+                spellingAreaTitle: "✨ 拼写练习模式",
+                tipInit: "选择练习模式后，点击「开始新练习」开始",
+                tipCnToEn: "📖 模式：看中文拼英文 → 点击「开始新练习」获取中文释义",
+                tipEnToCn: "📖 模式：看英文拼中文 → 点击「开始新练习」获取英文单词",
+                spellingInputPlaceholderCn: "输入英文单词拼写（区分大小写）",
+                spellingInputPlaceholderEn: "输入中文释义",
+                startPracticeBtn: "开始新练习",
+                checkBtn: "校验拼写",
+                showAnswerBtn: "显示答案",
+                markMasteredBtn: "标记已掌握",
+                statsTitle: "学习统计",
+                statsText: "总单词数：<span id='totalWords'>0</span> | 已掌握：<span id='masteredWords'>0</span> | 待练习：<span id='unmasteredWords'>0</span>",
+                wordListTitle: "我的单词本（点击单词可发音）",
+                noWords: "暂无单词，请先添加",
+                deleteBtn: "删除",
+                alertEmptyInput: "请输入完整的英文单词和中文释义！",
+                alertWordExist: "这个单词已经添加过了！",
+                alertAddSuccess: "单词添加成功！",
+                alertNoPracticeWord: "请先点击「开始新练习」！",
+                alertInputContent: "请输入拼写内容！",
+                alertCorrect: "✅ 拼写/释义正确！太棒了！",
+                alertWrong: "❌ 错误，正确答案：",
+                alertShowAnswer: "💡 正确答案：",
+                alertMarkSuccess: "✅ {word} 已标记为已掌握！",
+                alertMarked: "这个单词已经标记为已掌握了！",
+                alertAllMastered: "🎉 所有单词都掌握啦！可以添加新单词继续练习",
+                alertWordDeleted: "单词已删除，请重新开始练习",
+                alertNoSpeech: "你的浏览器不支持语音朗读功能"
+            },
+            en: {
+                title: "📝 Word Spelling Practice App",
+                addWordTitle: "Add New Word",
+                englishInputPlaceholder: "Enter English word (e.g.: apple)",
+                chineseInputPlaceholder: "Enter Chinese meaning (e.g.: 苹果)",
+                addWordBtn: "Add Word",
+                practiceModeTitle: "Practice Mode Switch",
+                cnToEnBtn: "See Chinese, Spell English",
+                enToCnBtn: "See English, Spell Chinese",
+                spellingAreaTitle: "✨ Spelling Practice Mode",
+                tipInit: "Select practice mode, then click 'Start New Practice' to begin",
+                tipCnToEn: "📖 Mode: See Chinese, Spell English → Click 'Start New Practice' to get Chinese meaning",
+                tipEnToCn: "📖 Mode: See English, Spell Chinese → Click 'Start New Practice' to get English word",
+                spellingInputPlaceholderCn: "Enter English spelling (case-sensitive)",
+                spellingInputPlaceholderEn: "Enter Chinese meaning",
+                startPracticeBtn: "Start New Practice",
+                checkBtn: "Check Spelling",
+                showAnswerBtn: "Show Answer",
+                markMasteredBtn: "Mark as Mastered",
+                statsTitle: "Learning Statistics",
+                statsText: "Total Words: <span id='totalWords'>0</span> | Mastered: <span id='masteredWords'>0</span> | Pending: <span id='unmasteredWords'>0</span>",
+                wordListTitle: "My Word Book (Click word to pronounce)",
+                noWords: "No words yet, please add first",
+                deleteBtn: "Delete",
+                alertEmptyInput: "Please enter complete English word and Chinese meaning!",
+                alertWordExist: "This word has already been added!",
+                alertAddSuccess: "Word added successfully!",
+                alertNoPracticeWord: "Please click 'Start New Practice' first!",
+                alertInputContent: "Please enter spelling content!",
+                alertCorrect: "✅ Correct spelling/meaning! Great job!",
+                alertWrong: "❌ Wrong, correct answer: ",
+                alertShowAnswer: "💡 Correct answer: ",
+                alertMarkSuccess: "✅ {word} marked as mastered!",
+                alertMarked: "This word has already been marked as mastered!",
+                alertAllMastered: "🎉 You've mastered all words! Add new words to continue practicing",
+                alertWordDeleted: "Word deleted, please start a new practice",
+                alertNoSpeech: "Your browser does not support text-to-speech"
+            }
+        };
+
+        // 全局变量
+        let currentLang = 'zh'; // 默认中文
+        let wordDatabase = JSON.parse(localStorage.getItem('spellingWords')) || [];
+        let masteredWords = JSON.parse(localStorage.getItem('masteredSpellingWords')) || [];
+        let currentPracticeWord = null;
+        let currentMode = 'cn-to-en';
+
+        // 初始化页面
+        window.onload = function() {
+            updateLanguage();
+            updateStats();
+            renderWordList();
+        };
+
+        // 切换界面语言
+        function switchLanguage(lang) {
+            currentLang = lang;
+            // 更新语言按钮样式
+            document.querySelectorAll('.lang-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            // 更新所有文本
+            updateLanguage();
+            // 刷新练习提示和输入框占位符
+            if (currentMode === 'cn-to-en') {
+                document.getElementById('currentTip').innerText = langTexts[currentLang].tipCnToEn;
+                document.getElementById('spellingInput').placeholder = langTexts[currentLang].spellingInputPlaceholderCn;
+            } else {
+                document.getElementById('currentTip').innerText = langTexts[currentLang].tipEnToCn;
+                document.getElementById('spellingInput').placeholder = langTexts[currentLang].spellingInputPlaceholderEn;
+            }
+        }
+
+        // 更新界面所有文字
+        function updateLanguage() {
+            const texts = langTexts[currentLang];
+            // 更新标题和按钮文字
+            document.getElementById('title').innerText = texts.title;
+            document.getElementById('addWordTitle').innerText = texts.addWordTitle;
+            document.getElementById('englishInput').placeholder = texts.englishInputPlaceholder;
+            document.getElementById('chineseInput').placeholder = texts.chineseInputPlaceholder;
+            document.getElementById('addWordBtn').innerText = texts.addWordBtn;
+            document.getElementById('practiceModeTitle').innerText = texts.practiceModeTitle;
+            document.getElementById('cnToEnBtn').innerText = texts.cnToEnBtn;
+            document.getElementById('enToCnBtn').innerText = texts.enToCnBtn;
+            document.getElementById('spellingAreaTitle').innerText = texts.spellingAreaTitle;
+            document.getElementById('startPracticeBtn').innerText = texts.startPracticeBtn;
+            document.getElementById('checkBtn').innerText = texts.checkBtn;
+            document.getElementById('showAnswerBtn').innerText = texts.showAnswerBtn;
+            document.getElementById('markMasteredBtn').innerText = texts.markMasteredBtn;
+            document.getElementById('statsTitle').innerText = texts.statsTitle;
+            document.getElementById('statsText').innerHTML = texts.statsText;
+            document.getElementById('wordListTitle').innerText = texts.wordListTitle;
+            
+            // 如果还没开始练习，更新初始提示
+            if (!currentPracticeWord) {
+                document.getElementById('currentTip').innerText = texts.tipInit;
+                document.getElementById('spellingInput').placeholder = texts.spellingInputPlaceholderCn;
+            }
+
+            // 重新渲染单词列表（更新删除按钮文字）
+            renderWordList();
+        }
+
+        // 切换练习模式
+        function switchMode(mode) {
+            currentMode = mode;
+            document.querySelectorAll('.mode-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            const texts = langTexts[currentLang];
+            if (mode === 'cn-to-en') {
+                document.getElementById('currentTip').innerText = texts.tipCnToEn;
+                document.getElementById('spellingInput').placeholder = texts.spellingInputPlaceholderCn;
+            } else {
+                document.getElementById('currentTip').innerText = texts.tipEnToCn;
+                document.getElementById('spellingInput').placeholder = texts.spellingInputPlaceholderEn;
+            }
+            document.getElementById('spellingInput').value = '';
+            document.getElementById('checkResult').innerText = '';
+            currentPracticeWord = null;
+        }
+
+        // 添加新单词
+        function addNewWord() {
+            const english = document.getElementById('englishInput').value.trim();
+            const chinese = document.getElementById('chineseInput').value.trim();
+            const texts = langTexts[currentLang];
+            
+            if (!english || !chinese) {
+                alert(texts.alertEmptyInput);
+                return;
+            }
+
+            const isExist = wordDatabase.some(item => item.english.toLowerCase() === english.toLowerCase());
+            if (isExist) {
+                alert(texts.alertWordExist);
+                return;
+            }
+
+            wordDatabase.push({ english, chinese });
+            localStorage.setItem('spellingWords', JSON.stringify(wordDatabase));
+            
+            document.getElementById('englishInput').value = '';
+            document.getElementById('chineseInput').value = '';
+            
+            updateStats();
+            renderWordList();
+            alert(texts.alertAddSuccess);
+        }
+
+        // 开始新的拼写练习
+        function startNewPractice() {
+            const unmastered = wordDatabase.filter(item => !masteredWords.includes(item.english));
+            const texts = langTexts[currentLang];
+            
+            if (unmastered.length === 0) {
+                document.getElementById('currentTip').innerText = texts.alertAllMastered;
+                document.getElementById('spellingInput').value = '';
+                document.getElementById('checkResult').innerText = '';
+                currentPracticeWord = null;
+                return;
+            }
+
+            const randomIndex = Math.floor(Math.random() * unmastered.length);
+            currentPracticeWord = unmastered[randomIndex];
+            
+            if (currentMode === 'cn-to-en') {
+                document.getElementById('currentTip').innerText = `📖 ${currentLang === 'zh' ? '释义' : 'Meaning'}：${currentPracticeWord.chinese}`;
+            } else {
+                document.getElementById('currentTip').innerText = `📖 ${currentLang === 'zh' ? '单词' : 'Word'}：${currentPracticeWord.english}`;
+                speakWord(currentPracticeWord.english);
+            }
+            
+            document.getElementById('spellingInput').value = '';
+            document.getElementById('checkResult').innerText = '';
+        }
+
+        // 校验拼写
+        function checkSpelling() {
+            const texts = langTexts[currentLang];
+            if (!currentPracticeWord) {
+                alert(texts.alertNoPracticeWord);
+                return;
+            }
+
+            const userInput = document.getElementById('spellingInput').value.trim();
+            const resultEl = document.getElementById('checkResult');
+
+            if (!userInput) {
+                resultEl.innerText = texts.alertInputContent;
+                resultEl.className = 'result';
+                return;
+            }
+
+            let isCorrect = false;
+            let correctAnswer = '';
+            if (currentMode === 'cn-to-en') {
+                correctAnswer = currentPracticeWord.english;
+                isCorrect = userInput === correctAnswer;
+            } else {
+                correctAnswer = currentPracticeWord.chinese;
+                isCorrect = userInput === correctAnswer;
+            }
+
+            if (isCorrect) {
+                resultEl.innerText = texts.alertCorrect;
+                resultEl.className = 'result correct';
+                if (currentMode === 'cn-to-en') {
+                    speakWord(correctAnswer);
+                }
+            } else {
+                resultEl.innerText = texts.alertWrong + correctAnswer;
+                resultEl.className = 'result wrong';
+            }
+        }
+
+        // 显示答案
+        function showAnswer() {
+            const texts = langTexts[currentLang];
+            if (!currentPracticeWord) {
+                alert(texts.alertNoPracticeWord);
+                return;
+            }
+            let answer = '';
+            if (currentMode === 'cn-to-en') {
+                answer = currentPracticeWord.english;
+                speakWord(answer);
+            } else {
+                answer = currentPracticeWord.chinese;
+            }
+            document.getElementById('spellingInput').value = answer;
+            document.getElementById('checkResult').innerText = texts.alertShowAnswer + answer;
+            document.getElementById('checkResult').className = 'result';
+        }
+
+        // 标记为已掌握
+        function markMastered() {
+            const texts = langTexts[currentLang];
+            if (!currentPracticeWord) {
+                alert(texts.alertNoPracticeWord);
+                return;
+            }
+
+            const word = currentPracticeWord.english;
+            if (!masteredWords.includes(word)) {
+                masteredWords.push(word);
+                localStorage.setItem('masteredSpellingWords', JSON.stringify(masteredWords));
+                updateStats();
+                renderWordList();
+                alert(texts.alertMarkSuccess.replace('{word}', word));
+                startNewPractice();
+            } else {
+                alert(texts.alertMarked);
+            }
+        }
+
+        // 单词发音
+        function speakWord(word) {
+            const texts = langTexts[currentLang];
+            if ('speechSynthesis' in window) {
+                const utterance = new SpeechSynthesisUtterance(word);
+                utterance.lang = 'en-US';
+                speechSynthesis.speak(utterance);
+            } else {
+                alert(texts.alertNoSpeech);
+            }
+        }
+
+        // 更新统计数据
+        function updateStats() {
+            const total = wordDatabase.length;
+            const mastered = masteredWords.length;
+            const unmastered = total - mastered;
+
+            document.getElementById('totalWords').innerText = total;
+            document.getElementById('masteredWords').innerText = mastered;
+            document.getElementById('unmasteredWords').innerText = unmastered;
+        }
+
+        // 渲染单词列表
+        function renderWordList() {
+            const container = document.getElementById('wordListContainer');
+            const texts = langTexts[currentLang];
+            container.innerHTML = '';
+
+            if (wordDatabase.length === 0) {
+                container.innerHTML = `<p style="color:#999;">${texts.noWords}</p>`;
+                return;
+            }
+
+            wordDatabase.forEach((item, index) => {
+                const isMastered = masteredWords.includes(item.english);
+                const wordItem = document.createElement('div');
+                wordItem.className = `word-item ${isMastered ? 'mastered' : ''}`;
+                wordItem.innerHTML = `
+                    <span class="word" onclick="speakWord('${item.english}')">${item.english} - ${item.chinese}</span>
+                    <button class="btn btn-delete" onclick="deleteWord(${index})">${texts.deleteBtn}</button>
+                `;
+                container.appendChild(wordItem);
+            });
+        }
+
+        // 删除单词
+        function deleteWord(index) {
+            const texts = langTexts[currentLang];
+            const deletedWord = wordDatabase[index].english;
+            wordDatabase.splice(index, 1);
+            masteredWords = masteredWords.filter(word => word !== deletedWord);
+            
+            localStorage.setItem('spellingWords', JSON.stringify(wordDatabase));
+            localStorage.setItem('masteredSpellingWords', JSON.stringify(masteredWords));
+            
+            updateStats();
+            renderWordList();
+            
+            if (currentPracticeWord && currentPracticeWord.english === deletedWord) {
+                currentPracticeWord = null;
+                document.getElementById('currentTip').innerText = texts.alertWordDeleted;
+                document.getElementById('checkResult').innerText = '';
+            }
+        }
+    </script>
+</body>
+</html>
